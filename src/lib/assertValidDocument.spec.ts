@@ -68,9 +68,10 @@ describe('assertValidDocument', () => {
     });
 
     it('reads the API version as a string, with a warning', () => {
-      const document = { openapi: '3.0.0', info: { version: 1 }, paths: {} };
+      const info: { version: unknown } = { version: 1 };
+      const document = { openapi: '3.0.0', info, paths: {} };
       expect(check(document)).to.not.throw();
-      expect(document.info.version).to.equal('1');
+      expect(info.version).to.equal('1');
       expect(warn.mock.calls).to.deep.include(['api.yaml: version is a number, read as "1". Quote it to keep it exactly as written.']);
     });
 
