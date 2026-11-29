@@ -56,6 +56,13 @@ describe('assertValidDocument', () => {
     });
   });
 
+  it('shows a version which is not a string as JSON', () => {
+    expect(check({ swagger: {}, paths: {} }))
+      .to.throw(SyntaxError, 'Unrecognized Swagger version: {}. Expected 2.0');
+    expect(check({ openapi: ['3.0'], paths: {} }))
+      .to.throw(SyntaxError, 'Unsupported OpenAPI version: ["3.0"].');
+  });
+
   describe('with versions written as numbers', () => {
     it('reads the specification version as a string, with a warning', () => {
       const v2 = { swagger: 2.0, paths: {} };

@@ -25,6 +25,11 @@ const specificationVersion = (version: number): string => (
   Number.isInteger(version) ? version.toFixed(1) : String(version)
 );
 
+// For the messages: a version which is not a string (an object, a list) is shown as JSON
+const versionText = (version: unknown): string => (
+  typeof version === 'string' ? version : JSON.stringify(version)
+);
+
 /**
  * Basic sanity check of the parsed document: it has to be a Swagger/OpenAPI definition
  * of a version we can recognize. This is not a validation against the specification:
@@ -55,7 +60,7 @@ export function assertValidDocument(
 
   if (swagger !== undefined) {
     if (typeof swagger !== 'string' || swagger.split('.')[0] !== '2') {
-      throw new SyntaxError(`Unrecognized Swagger version: ${swagger}. Expected 2.0`);
+      throw new SyntaxError(`Unrecognized Swagger version: ${versionText(swagger)}. Expected 2.0`);
     }
     return;
   }
@@ -63,13 +68,13 @@ export function assertValidDocument(
   const [major, minor] = typeof openapi === 'string' ? openapi.split('.') : [];
   // The minor part tells which 3.x it is, without it there is no way to know
   if (major !== '3' || !/^\d+$/.test(minor ?? '')) {
+    const supported = SUPPORTED_OPENAPI_VERSIONS.map((v) => `${v}.x`).join(', ');
     throw new SyntaxError(
-      `Unsupported OpenAPI version: ${openapi}. `
-      + `Supported versions are ${SUPPORTED_OPENAPI_VERSIONS.map((v) => `${v}.x`).join(', ')}`,
+      `Unsupported OpenAPI version: ${versionText(openapi)}. Supported versions are ${supported}`,
     );
   }
   if (!SUPPORTED_OPENAPI_VERSIONS.includes(`${major}.${minor}`)) {
     const newest = SUPPORTED_OPENAPI_VERSIONS[SUPPORTED_OPENAPI_VERSIONS.length - 1];
-    console.warn(`${source}: OpenAPI ${openapi} is not supported yet, rendered as ${newest}.`);
+    console.warn(`${source}: OpenAPI ${versionText(openapi)} is not supported yet, rendered as ${newest}.`);
   }
 }
