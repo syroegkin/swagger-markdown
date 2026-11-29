@@ -1,3 +1,16 @@
+# [3.3.0](https://github.com/syroegkin/swagger-markdown/compare/v3.2.0...v3.3.0) (2026-11-29)
+
+
+### Bug Fixes
+
+* show a version which is not a string as JSON in error message ([efc470f](https://github.com/syroegkin/swagger-markdown/commit/efc470fc4f60f4440ef9c84733f8acb09577729d))
+
+
+### Features
+
+* drop swagger-parser ([8b37a6a](https://github.com/syroegkin/swagger-markdown/commit/8b37a6a158e091d968d04dcbb5f9eb6d8c9a7e67))
+* render incomplete documents and newer 3.x versions instead of rejecting them ([1370c3d](https://github.com/syroegkin/swagger-markdown/commit/1370c3d9a1052790a238cf4479c27e5f6a274c32))
+
 # [3.2.0](https://github.com/syroegkin/swagger-markdown/compare/v3.1.2...v3.2.0) (2026-10-20)
 
 
