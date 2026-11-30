@@ -1,5 +1,6 @@
 import { expect } from 'chai';
 import { transformSwaggerV2 } from './documentV2';
+import { tagOperationDocument } from './_tag-operations-test-utils';
 
 describe('transformSwaggerV2', () => {
   it('should create schemas', () => {
@@ -13,17 +14,7 @@ describe('transformSwaggerV2', () => {
   });
 
   it('renders only operations belonging to each tag', () => {
-    const ok = { responses: { 200: { description: 'OK' } } };
-    const fixture = {
-      swagger: '2.0',
-      tags: [{ name: 'pets' }, { name: 'admin' }],
-      paths: {
-        '/pets': {
-          get: { ...ok, tags: ['pets'], summary: 'List pets' },
-          delete: { ...ok, tags: ['admin'], summary: 'Delete all pets' },
-        },
-      },
-    };
+    const fixture = tagOperationDocument({ swagger: '2.0' });
 
     const res = transformSwaggerV2(fixture as any, {} as any);
 

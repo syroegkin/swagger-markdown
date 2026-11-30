@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import { OpenAPIV3_1 } from 'openapi-types';
 import { transformSwaggerV3_1 } from './documentV3_1';
+import { tagOperationDocument } from './_tag-operations-test-utils';
 
 describe('documentV3_1 transformer', () => {
   it('minimal (paths only): returns non-empty string, includes title and path', () => {
@@ -69,18 +70,10 @@ describe('documentV3_1 transformer', () => {
   });
 
   it('renders only operations belonging to each tag', () => {
-    const ok = { responses: { 200: { description: 'OK' } } };
-    const doc = {
+    const doc = tagOperationDocument({
       openapi: '3.1.0',
       info: { title: 'Test', version: '1.0' },
-      tags: [{ name: 'pets' }, { name: 'admin' }],
-      paths: {
-        '/pets': {
-          get: { ...ok, tags: ['pets'], summary: 'List pets' },
-          delete: { ...ok, tags: ['admin'], summary: 'Delete all pets' },
-        },
-      },
-    } as OpenAPIV3_1.Document;
+    }) as OpenAPIV3_1.Document;
 
     const result = transformSwaggerV3_1(doc, { input: '' });
 
