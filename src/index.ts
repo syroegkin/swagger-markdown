@@ -8,6 +8,44 @@ import { transformSwaggerV2 } from './transformers/documentV2';
 import { transformSwaggerV3 } from './transformers/documentV3';
 import { transformSwaggerV3_1 } from './transformers/documentV3_1';
 
+function dereferenceNode(
+  node: AllSwaggerDocumentVersions,
+  $refs: $Refs | undefined,
+  resolvingRefs: Set<string>,
+): AllSwaggerDocumentVersions {
+  if (node === null || typeof node !== 'object') return node;
+  const obj = {} as AllSwaggerDocumentVersions;
+  const entries = Object.entries(node);
+  for (let i = 0; i < entries.length; i++) {
+    const [key, value] = entries[i];
+    if (Array.isArray(value)) {
+      obj[key] = value.map((item) => dereferenceNode(item, $refs, resolvingRefs));
+    } else if (
+      key === '$ref'
+      && !value.startsWith('#/definitions/') // V2
+      && !value.startsWith('#/components/schemas') // V3
+    ) {
+      if (resolvingRefs.has(value)) {
+        obj[key] = value;
+      } else {
+        resolvingRefs.add(value);
+        try {
+          return dereferenceNode(
+            $refs.get(value) as unknown as AllSwaggerDocumentVersions,
+            $refs,
+            resolvingRefs,
+          );
+        } finally {
+          resolvingRefs.delete(value);
+        }
+      }
+    } else {
+      obj[key] = dereferenceNode(value, $refs, resolvingRefs);
+    }
+  }
+  return obj;
+}
+
 /**
  * Replace all $refs with their values,
  * except model definitions as these have their own section in the result md document
@@ -21,24 +59,7 @@ export function partiallyDereference(
   node: AllSwaggerDocumentVersions,
   $refs?: $Refs,
 ): AllSwaggerDocumentVersions {
-  if (node === null || typeof node !== 'object') return node;
-  const obj = {} as AllSwaggerDocumentVersions;
-  const entries = Object.entries(node);
-  for (let i = 0; i < entries.length; i++) {
-    const [key, value] = entries[i];
-    if (Array.isArray(value)) {
-      obj[key] = value.map((item) => partiallyDereference(item, $refs));
-    } else if (
-      key === '$ref'
-      && !value.startsWith('#/definitions/') // V2
-      && !value.startsWith('#/components/schemas') // V3
-    ) {
-      return partiallyDereference($refs.get(value) as unknown as AllSwaggerDocumentVersions, $refs);
-    } else {
-      obj[key] = partiallyDereference(value, $refs);
-    }
-  }
-  return obj;
+  return dereferenceNode(node, $refs, new Set());
 }
 
 /**

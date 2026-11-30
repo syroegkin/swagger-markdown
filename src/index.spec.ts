@@ -235,6 +235,19 @@ describe('Partial dereference', () => {
     expect(partiallyDereference(input, mockRefs)).to.eql(input);
   });
 
+  it('preserves circular non-schema $refs instead of recursing indefinitely', () => {
+    const refs = {
+      get: () => ({ $ref: '#/components/responses/SelfReference' }),
+    } as unknown as $Refs;
+    const input = {
+      response: { $ref: '#/components/responses/SelfReference' },
+    } as unknown as AllSwaggerDocumentVersions;
+
+    expect(partiallyDereference(input, refs)).to.eql({
+      response: { $ref: '#/components/responses/SelfReference' },
+    });
+  });
+
   it('dereferences $ref to #/components/responses (inlined)', () => {
     const refs = {
       get: () => ({ description: 'Not Found' }),
