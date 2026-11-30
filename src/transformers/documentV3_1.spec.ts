@@ -68,6 +68,26 @@ describe('documentV3_1 transformer', () => {
     expect(result).not.to.include('Test');
   });
 
+  it('renders only operations belonging to each tag', () => {
+    const ok = { responses: { 200: { description: 'OK' } } };
+    const doc = {
+      openapi: '3.1.0',
+      info: { title: 'Test', version: '1.0' },
+      tags: [{ name: 'pets' }, { name: 'admin' }],
+      paths: {
+        '/pets': {
+          get: { ...ok, tags: ['pets'], summary: 'List pets' },
+          delete: { ...ok, tags: ['admin'], summary: 'Delete all pets' },
+        },
+      },
+    } as OpenAPIV3_1.Document;
+
+    const result = transformSwaggerV3_1(doc, { input: '' });
+
+    expect(result.match(/List pets/g)).to.have.length(1);
+    expect(result.match(/Delete all pets/g)).to.have.length(1);
+  });
+
   it('empty paths: does not throw, returns string', () => {
     const doc = {
       openapi: '3.1.0',

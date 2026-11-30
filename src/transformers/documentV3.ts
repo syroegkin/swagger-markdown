@@ -47,8 +47,8 @@ export function transformSwaggerV3(
   if ('paths' in inputDoc) {
     const tagged = groupPathsByTags(inputDoc.paths, ALLOWED_METHODS_V3);
 
-    renderPathsByTags(md, tagged, tagsCollection, (path) => (
-      transformPath(path, inputDoc.paths[path])
+    renderPathsByTags(md, tagged, tagsCollection, (path, pathItem) => (
+      transformPath(path, pathItem)
     ));
   }
 

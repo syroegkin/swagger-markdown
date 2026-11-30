@@ -58,9 +58,9 @@ export function transformSwaggerV2(
       ALLOWED_METHODS_V2,
     );
 
-    renderPathsByTags(md, tagged, tagsCollection, (path) => transformPath(
+    renderPathsByTags(md, tagged, tagsCollection, (path, pathItem) => transformPath(
       path,
-      inputDoc.paths[path],
+      pathItem,
       parameters,
     ));
   }

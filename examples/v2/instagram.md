@@ -450,23 +450,6 @@ Can return mix of image and video types.
 
 ### /media/{media-id}/comments
 
-#### GET
-##### Description
-
-Get a list of recent comments on a media object.
-
-##### Parameters
-
-| Name | Located in | Description | Required | Schema |
-| ---- | ---------- | ----------- | -------- | ------ |
-| media-id | path | Media ID | Yes | integer |
-
-##### Responses
-
-| Code | Description | Schema |
-| ---- | ----------- | ------ |
-| 200 | OK | { **"meta"**: { **"code"**: number }, **"data"**: [ [Comment](#comment-model) ] } |
-
 #### POST
 ##### Description
 
@@ -496,24 +479,6 @@ Create a comment on a media object with the following rules:
 | --------------- | ------ |
 | oauth | comments |
 
-#### DELETE
-##### Description
-
-Remove a comment either on the authenticated user's media object or
-authored by the authenticated user.
-
-##### Parameters
-
-| Name | Located in | Description | Required | Schema |
-| ---- | ---------- | ----------- | -------- | ------ |
-| media-id | path | Media ID | Yes | integer |
-
-##### Responses
-
-| Code | Description | Schema |
-| ---- | ----------- | ------ |
-| 200 | OK | { **"meta"**: { **"code"**: number }, **"data"**: object } |
-
 ### /media/{media-id}/likes
 
 #### GET
@@ -532,46 +497,6 @@ Get a list of users who have liked this media.
 | Code | Description | Schema |
 | ---- | ----------- | ------ |
 | 200 | OK | { **"meta"**: { **"code"**: number }, **"data"**: [ [Like](#like-model) ] } |
-
-#### POST
-##### Description
-
-Set a like on this media by the currently authenticated user.
-
-##### Parameters
-
-| Name | Located in | Description | Required | Schema |
-| ---- | ---------- | ----------- | -------- | ------ |
-| media-id | path | Media ID | Yes | integer |
-
-##### Responses
-
-| Code | Description | Schema |
-| ---- | ----------- | ------ |
-| 200 | OK | { **"meta"**: { **"code"**: number }, **"data"**: object } |
-
-##### Security
-
-| Security Schema | Scopes |
-| --------------- | ------ |
-| oauth | comments |
-
-#### DELETE
-##### Description
-
-Remove a like on this media by the currently authenticated user.
-
-##### Parameters
-
-| Name | Located in | Description | Required | Schema |
-| ---- | ---------- | ----------- | -------- | ------ |
-| media-id | path | Media ID | Yes | integer |
-
-##### Responses
-
-| Code | Description | Schema |
-| ---- | ----------- | ------ |
-| 200 | OK | { **"meta"**: { **"code"**: number }, **"data"**: object } |
 
 ### /locations/{location-id}/media/recent
 
