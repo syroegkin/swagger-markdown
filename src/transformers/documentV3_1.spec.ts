@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import { OpenAPIV3_1 } from 'openapi-types';
 import { transformSwaggerV3_1 } from './documentV3_1';
+import { tagOperationDocument } from './_tag-operations-test-utils';
 
 describe('documentV3_1 transformer', () => {
   it('minimal (paths only): returns non-empty string, includes title and path', () => {
@@ -66,6 +67,18 @@ describe('documentV3_1 transformer', () => {
     const result = transformSwaggerV3_1(doc, { skipInfo: true, input: '' });
 
     expect(result).not.to.include('Test');
+  });
+
+  it('renders only operations belonging to each tag', () => {
+    const doc = tagOperationDocument({
+      openapi: '3.1.0',
+      info: { title: 'Test', version: '1.0' },
+    }) as OpenAPIV3_1.Document;
+
+    const result = transformSwaggerV3_1(doc, { input: '' });
+
+    expect(result.match(/List pets/g)).to.have.length(1);
+    expect(result.match(/Delete all pets/g)).to.have.length(1);
   });
 
   it('empty paths: does not throw, returns string', () => {
